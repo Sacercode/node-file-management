@@ -6,19 +6,10 @@
 // To use this JavaScript code library, you need to import it as so :
 // ```js
 import mime from 'mime'; // ESM is require(d)
-import File from "./src/model/file/File.class.mjs";
-import Folder from "./src/model/folder/Folder.class.mjs";
-import { ServerFile, ServerFolder } from "./src/model/server.mjs";
+import { File, Folder, ServerFile, ServerFolder } from "@sacercode/file-management";
 import rootPath from "./rootPath.mjs"; // Returns this project root folder's path
 // ```
 // Free to see each file path content.
-
-// Talking about `import`, using it as JS module ([ESM](https://nodejs.org/api/esm.html)) would look like this : 
-// import File from "./model/file/File.class";
-// import { ServerFile } from "./model/server";
-// import rootPath from "./rootPath";
-
-
 
 // ### Creating an object using the files class
 // The `File` `class` is for client side, meaning that it does not include read and write methods
@@ -30,6 +21,9 @@ const licenceFile = new File({
 // The ServerFile class is obviously for the Server side,
 // it does include file content if existant on the machine executing the script.
 const serverLicenceFile = new ServerFile(licenceFile);
+
+// The content is only loaded when we need it. Here, to be able to restore the file after deleting it.
+serverLicenceFile.read();
 
 // About execution, if (you execute this script) {
 //     then the following console instruction would display this software licence.

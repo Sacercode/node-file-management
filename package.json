@@ -1,16 +1,38 @@
 {
   "name": "@sacercode/file-management",
-  "version": "1.0.19",
+  "version": "1.1.0",
   "description": "Object oriented JavaScript files management helpers",
-  "main": "src/index.js",
+  "type": "module",
+  "main": "./lib/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    "import": "./src/index.js",
-    "require": "./lib/index.js"
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "lib"
+  ],
+  "engines": {
+    "node": ">=18"
   },
   "scripts": {
-    "test": "node example-usage.mjs",
-    "build": "babel src -d lib",
-    "publish": "npm publish --access public"
+    "build": "tsc && tsc -p tsconfig.cjs.json && node -e \"fs.writeFileSync('lib/package.json', '{ \\\"type\\\": \\\"commonjs\\\" }')\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "example": "npm run build && node example-usage.mjs",
+    "prepack": "npm run build",
+    "release": "npm publish --access public"
   },
   "repository": {
     "type": "git",
@@ -31,12 +53,9 @@
   "dependencies": {
     "@editide/awesome-js-regex": "^1.0.3"
   },
-  "packageManager": "yarn@1.22.19+sha1.4ba7fc5c6e704fce2066ecbfb0b0d8976fe62447",
   "devDependencies": {
-    "@babel/cli": "^7.28.6",
-    "@babel/core": "^7.29.0",
-    "@babel/preset-env": "^7.29.0",
-    "mime": "^4.1.0"
-  },
-  "browserslist": "> 0.25%, not dead"
+    "@types/node": "^24.0.0",
+    "mime": "^4.1.0",
+    "typescript": "~5.9.2"
+  }
 }

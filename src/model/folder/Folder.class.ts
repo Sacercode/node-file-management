@@ -1,17 +1,30 @@
-import path from "path";
+import path from "node:path";
+
+export interface FolderProps {
+    /** Path of the parent, to be used with `name`. */
+    parentFolderPath?: string;
+    /** Full path, instead of the two other ones. */
+    folderPath?: string;
+    name?: string;
+    onChange?: (folder: Folder, params?: unknown) => void;
+    onChangeParams?: unknown;
+}
 
 class Folder {
+    parentFolderPath: string;
+    name: string;
+
     constructor({
-        parentFolderPath,
+        parentFolderPath = "",
         folderPath,
         name = "",
         onChange,
         onChangeParams
-    }) {
+    }: FolderProps) {
         if(folderPath) {
-            folderPath = folderPath.replaceAll(path.sep, "/").split("/");
-            name = folderPath.pop();
-            parentFolderPath = folderPath.join("/");
+            const folders = folderPath.replaceAll(path.sep, "/").split("/");
+            name = folders.pop() ?? "";
+            parentFolderPath = folders.join("/");
         }
         parentFolderPath = parentFolderPath.replaceAll(path.sep, "/");
         if(name) {
@@ -19,7 +32,7 @@ class Folder {
             this.name = name;
         } else {
             const pathAsArray = parentFolderPath.split("/");
-            this.name = pathAsArray.pop();
+            this.name = pathAsArray.pop() ?? "";
             this.parentFolderPath = pathAsArray.join("/");
         }
         
@@ -29,7 +42,7 @@ class Folder {
     }
 
     /** @returns {string} The absolute full path including folder path and name. */
-    getFullPath() {
+    getFullPath(): string {
         return (
             this.parentFolderPath[this.parentFolderPath.length - 1] === "/" ?
                 this.parentFolderPath

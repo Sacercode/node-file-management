@@ -1,14 +1,20 @@
 import { closeBracket, openBracket, hasFailScriptRegex, nextConditionRegex } from "@editide/awesome-js-regex";
 
 class Parser {
+    lines: string[] = [];
+    currentLineIndex: number;
+    currentCharacterIndex: number;
+    /** `undefined` after the last one. */
+    currentLine?: string;
+    currentCharacter?: string;
+
     constructor({
         lines,
         currentLineIndex = 0,
         currentCharacterIndex = 0,
-    }) {
+    }: { lines?: string | string[], currentLineIndex?: number, currentCharacterIndex?: number } = {}) {
         if(typeof lines == "string") {
             this.lines = lines.split("\n");
-            console.log("this.lines : %o", this.lines);
         } else if (Array.isArray(lines)) {
             this.lines = lines;
         }
@@ -24,7 +30,7 @@ class Parser {
     }
 
     nextCharacter() {
-        if(this.currentCharacterIndex + 1 < this.currentLine.length) {
+        if(this.currentLine && this.currentCharacterIndex + 1 < this.currentLine.length) {
             this.currentCharacterIndex += 1;
         } else {
             this.nextLine();
@@ -39,8 +45,9 @@ class Parser {
         }
     }
 
-    parseContext(isCondition) {
-        let contextCode = [];
+    /** @returns {Array<string>} The lines up to the end of the current `{ }` block. */
+    parseContext(isCondition = false): string[] {
+        const contextCode: string[] = [];
         let contextDepth = 1;
         
         do {
@@ -71,34 +78,6 @@ class Parser {
                 contextCode.push(this.currentLine);
             }
         } while (contextDepth != 0);
-
-        // do {
-        //     this.nextCharacter();
-        //     console.log("this.currentCharacter : %o", this.currentCharacter);
-        //     if (this.currentCharacter === "}") {
-        //         contextDepth--;
-        //     }
-        //     if (
-        //         this.currentCharacter === "{"
-        //         // && !this.currentLine.match(nextConditionRegex)
-        //         // && !this.currentLine.match(hasFailScriptRegex)
-        //     ) {
-        //         contextDepth++;
-        //     }
-            
-        //     if (contextDepth != 0) {
-        //         if (this.currentCharacterIndex === this.currentLine.length - 1) {
-        //             contextCode.push(this.currentLine);
-        //         }
-        //     } else {
-        //         contextCode.push(
-        //             this.currentLine.substring(
-        //                 0,
-        //                 this.currentCharacterIndex
-        //             )
-        //         );
-        //     }
-        // } while (contextDepth != 0);
 
         return contextCode;
     }
